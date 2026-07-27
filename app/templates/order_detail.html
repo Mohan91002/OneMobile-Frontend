@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import device_svg %}
+{% block title %}Order #{{ order.orderId[:8] }}{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/orders">My orders</a> <span>/</span> <span>#{{ order.orderId[:8] }}</span>
+  </nav>
+
+  {% if just_placed %}
+  <div class="flash flash--success"><span>🎉 Thanks! Your order is in. Watch it progress below in real time.</span></div>
+  {% endif %}
+
+  <div class="order-detail-grid">
+    <div class="order-detail-main">
+      <div class="panel">
+        <div class="order-detail-head">
+          <div>
+            <h1>Order #{{ order.orderId[:8] }}</h1>
+            <div class="muted small">Placed {{ order.createdAt|dt }}</div>
+          </div>
+          <div class="order-detail-total">{{ order.totalAmount|money(order.currency) }}</div>
+        </div>
+
+        <div class="order-items">
+          {% for line in order.lines %}
+          <div class="order-item">
+            {% if line.product %}
+            <a class="order-item-thumb" href="/product/{{ line.sku }}">{{ device_svg(line.product, "device device--thumb") }}</a>
+            {% else %}<div class="order-item-thumb"></div>{% endif %}
+            <div class="order-item-main">
+              <div class="order-item-name">{{ line.product.name if line.product else line.sku }}</div>
+              <div class="muted small">{{ line.brand }} · Qty {{ line.quantity }}</div>
+            </div>
+            <div class="order-item-price">{{ (line.unitPrice * line.quantity)|money(order.currency) }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="order-totals">
+          <div class="summary-row"><span>Subtotal</span><span>{{ order.totalAmount|money(order.currency) }}</span></div>
+          <div class="summary-row"><span>Delivery</span><span class="ok-text">Free</span></div>
+          <div class="summary-row summary-total"><span>Total</span><span>{{ order.totalAmount|money(order.currency) }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="order-detail-side">
+      <div id="order-status" data-poll-url="/orders/{{ order.orderId }}/status" data-poll-interval="1500">
+        {% include "partials/order_status.html" %}
+      </div>
+      <a class="btn btn--ghost btn--block" href="/catalog">Continue shopping</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

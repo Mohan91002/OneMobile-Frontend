@@ -1,0 +1,13 @@
+# OneMobile Storefront — Python full-stack (FastAPI BFF) dependencies
+# Pinned to ranges that ship wheels for Python 3.11–3.14.
+
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+jinja2>=3.1,<4.0
+httpx>=0.27,<1.0
+itsdangerous>=2.2,<3.0          # signed session cookies (Starlette SessionMiddleware)
+python-multipart>=0.0.9         # HTML form parsing
+pydantic-settings>=2.4,<3.0     # typed configuration from env / .env
+
+# --- dev / test ---
+pytest>=8.0,<9.0

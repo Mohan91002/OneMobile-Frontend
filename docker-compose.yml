@@ -1,0 +1,28 @@
+# OneMobile Storefront — standalone (demo) by default.
+#
+#   docker compose up --build        # http://localhost:8090  (demo mode)
+#
+# To point the storefront at the real OneMobile backend, run it on the HOST
+# instead (python run.py with ONEMOBILE_MODE=live). Running it *inside* the
+# backend's docker network needs the Keycloak token issuer to match what the
+# gateway validates — see the README "Live mode" section.
+
+services:
+  storefront:
+    build: .
+    image: onemobile/storefront
+    ports:
+      - "8090:8090"
+    environment:
+      ONEMOBILE_MODE: demo
+      ONEMOBILE_SESSION_SECRET: "please-change-this-in-production"
+      # --- Live mode (uncomment + set MODE=live and join the backend network) ---
+      # ONEMOBILE_GATEWAY_URL: "http://api-gateway:8080"
+      # ONEMOBILE_OIDC_ISSUER: "http://keycloak:8080/realms/onemobile"
+    restart: unless-stopped
+
+# To attach to the running OneMobile backend network, uncomment:
+# networks:
+#   default:
+#     name: onemobile_onemobile
+#     external: true

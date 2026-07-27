@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card %}
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+<section class="container catalog-head">
+  <h1>{{ active_brand or 'All phones' }}</h1>
+  <p class="muted">{{ result_count }} device{{ '' if result_count == 1 else 's' }}{% if q %} for “{{ q }}”{% endif %}</p>
+</section>
+
+<div class="container catalog-layout">
+  <aside class="filters">
+    <form method="get" action="/catalog" id="filter-form">
+      <input type="hidden" name="q" value="{{ q }}">
+      <input type="hidden" name="sort" value="{{ sort }}">
+
+      <div class="facet">
+        <h3>Brand</h3>
+        <ul class="facet-list">
+          <li><a class="chip {{ 'chip--active' if not active_brand }}" href="/catalog?sort={{ sort }}{% if q %}&q={{ q }}{% endif %}">All</a></li>
+          {% for b in brand_list %}
+          <li><a class="chip {{ 'chip--active' if active_brand == b }}"
+                 href="/catalog?brand={{ b }}&sort={{ sort }}{% if q %}&q={{ q }}{% endif %}"
+                 style="--accent: {{ brands[b].accent }}">{{ b }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="facet">
+        <h3>Max price</h3>
+        <input class="range" type="range" name="max_price" min="{{ price_low|round(0,'floor')|int }}"
+               max="{{ price_high|round(0,'ceil')|int }}" step="50"
+               value="{{ (max_price or price_high)|round(0,'ceil')|int }}"
+               oninput="document.getElementById('price-out').textContent = '$' + (+this.value).toLocaleString()">
+        <div class="range-out">Up to <span id="price-out">${{ (max_price or price_high)|round(0,'ceil')|int }}</span></div>
+        <button class="btn btn--ghost btn--sm" type="submit">Apply</button>
+        {% if active_brand or q or max_price %}
+        <a class="clear-link" href="/catalog">Clear filters</a>
+        {% endif %}
+      </div>
+    </form>
+  </aside>
+
+  <div class="catalog-main">
+    <div class="toolbar">
+      <label class="sort">Sort
+        <select class="select" onchange="location.href=this.value">
+          {% set base = '/catalog?' + ('brand=' + active_brand + '&' if active_brand else '') + ('q=' + q + '&' if q else '') %}
+          <option value="{{ base }}sort=featured" {{ 'selected' if sort=='featured' }}>Featured</option>
+          <option value="{{ base }}sort=price-asc" {{ 'selected' if sort=='price-asc' }}>Price: low to high</option>
+          <option value="{{ base }}sort=price-desc" {{ 'selected' if sort=='price-desc' }}>Price: high to low</option>
+          <option value="{{ base }}sort=rating" {{ 'selected' if sort=='rating' }}>Top rated</option>
+          <option value="{{ base }}sort=name" {{ 'selected' if sort=='name' }}>Name</option>
+        </select>
+      </label>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+      {% for p in products %}{{ product_card(p) }}{% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-ic">🔍</div>
+      <h3>No devices match</h3>
+      <p class="muted">Try a different brand or clear your filters.</p>
+      <a class="btn btn--primary" href="/catalog">Show all</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

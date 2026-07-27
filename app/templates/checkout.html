@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <h1 class="page-title">Checkout</h1>
+
+  <form action="/checkout" method="post" class="checkout-grid">
+    <div class="checkout-main">
+      <section class="panel">
+        <h2>1 · Delivery</h2>
+        {% if addresses %}
+        <div class="address-list">
+          {% for a in addresses %}
+          <label class="address-option">
+            <input type="radio" name="address" value="{{ loop.index0 }}" {{ 'checked' if loop.first }}>
+            <span>
+              <strong>{{ a.label }}</strong> — {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %},
+              {{ a.city }} {{ a.postalCode }}, {{ a.country }}
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">Using your account's default delivery details.
+          <a href="/account">Manage addresses</a></p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>2 · Payment</h2>
+        <p class="muted small">Demo payment instruments — no real charge is made.</p>
+        <div class="pay-methods">
+          {% for m in payment_methods %}
+          <label class="pay-method">
+            <input type="radio" name="payment_method_token" value="{{ m.token }}" {{ 'checked' if loop.first }} required>
+            <span class="pay-brand">{{ m.brand }}</span>
+            <span class="pay-label">{{ m.label }}</span>
+            <span class="pill pill--{{ 'ok' if m.outcome == 'approves' else 'bad' }} pill--sm">{{ m.outcome }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="summary">
+      <h2>Order summary</h2>
+      {% for item in cart['items'] %}
+      <div class="summary-line">
+        <span>{{ item.qty }} × {{ item.product.name }}</span>
+        <span>{{ item.line_total|money(cart.currency) }}</span>
+      </div>
+      {% endfor %}
+      <div class="summary-row"><span>Delivery</span><span class="ok-text">Free</span></div>
+      <div class="summary-row summary-total"><span>Total</span><span>{{ cart.subtotal|money(cart.currency) }}</span></div>
+      <button class="btn btn--primary btn--block" type="submit">Place order</button>
+      <a class="btn btn--ghost btn--block" href="/cart">Back to bag</a>
+      <p class="muted small pay-note">By placing your order you agree to the OneMobile demo terms.</p>
+    </aside>
+  </form>
+</div>
+{% endblock %}

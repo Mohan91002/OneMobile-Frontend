@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="brand"><span class="brand-mark">◍</span><span class="brand-name">{{ settings.app_name }}</span></div>
+      <h1>Sign in</h1>
+      <p class="muted">Access your orders, addresses and checkout.</p>
+    </div>
+
+    {% if error %}<div class="flash flash--error" role="alert"><span>{{ error }}</span></div>{% endif %}
+
+    <form action="/login" method="post" class="auth-form">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input class="input" id="username" name="username" autocomplete="username"
+               value="{{ username or '' }}" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" id="password" name="password" type="password"
+               autocomplete="current-password" required>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+    </form>
+
+    {% if demo_users %}
+    <div class="auth-demo">
+      <div class="muted small">Demo accounts (password = username):</div>
+      <div class="demo-chips">
+        {% for u in demo_users %}
+        <button class="demo-chip" type="button"
+                data-fill-user="{{ u.username }}">{{ u.username }}
+          <span class="muted small">{{ u.roles|join(', ') }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.querySelectorAll('[data-fill-user]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var u = b.getAttribute('data-fill-user');
+      document.getElementById('username').value = u;
+      document.getElementById('password').value = u;
+      document.getElementById('password').focus();
+    });
+  });
+</script>
+{% endblock %}

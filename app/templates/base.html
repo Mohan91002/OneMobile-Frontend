@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# No-flash theme init: apply the saved choice before first paint. #}
+  <script>(function(){try{var t=localStorage.getItem('om-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+  <title>{% block title %}{{ settings.app_name }}{% endblock %} · {{ settings.app_name }}</title>
+  <meta name="description" content="OneMobile — buy the latest multi-brand phones and devices.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% if is_demo %}
+  <div class="demo-banner" role="status">
+    <strong>Demo mode</strong> — data is simulated in-memory. Sign in as
+    <code>alice / alice</code> or <code>bob / bob</code>.
+  </div>
+  {% endif %}
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">◍</span><span class="brand-name">{{ settings.app_name }}</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-link {{ 'is-active' if current_path == '/' }}" href="/">Home</a>
+        <a class="nav-link {{ 'is-active' if current_path.startswith('/catalog') }}" href="/catalog">Shop</a>
+        {% if user %}
+        <a class="nav-link {{ 'is-active' if current_path.startswith('/orders') }}" href="/orders">Orders</a>
+        {% endif %}
+      </nav>
+
+      <form class="header-search" action="/catalog" method="get" role="search">
+        <input class="input" type="search" name="q" placeholder="Search phones…" aria-label="Search"
+               value="{{ q if current_path.startswith('/catalog') else '' }}">
+      </form>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" data-theme-toggle type="button"
+                aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="ic-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="ic-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-13a1 1 0 0 1 1 1V4a1 1 0 0 1-2 0 1 1 0 0 1 1-1Zm0 15a1 1 0 0 1 1 1 1 1 0 0 1-2 0 1 1 0 0 1 1-1ZM4 11a1 1 0 0 1 0 2H3a1 1 0 0 1 0-2Zm17 0a1 1 0 0 1 0 2h-1a1 1 0 0 1 0-2ZM5.6 5.6a1 1 0 0 1 1.4 0l.1.1a1 1 0 1 1-1.4 1.5l-.1-.2a1 1 0 0 1 0-1.4Zm11.3 11.3a1 1 0 0 1 1.4 0l.1.1a1 1 0 0 1-1.4 1.4l-.1-.1a1 1 0 0 1 0-1.4ZM18.4 5.6a1 1 0 0 1 0 1.4l-.1.2A1 1 0 1 1 16.8 5.7l.2-.1a1 1 0 0 1 1.4 0ZM7.1 16.9a1 1 0 0 1 0 1.4l-.1.1a1 1 0 0 1-1.4-1.4l.1-.1a1 1 0 0 1 1.4 0Z"/></svg>
+        </button>
+        {% if user %}
+        <div class="menu">
+          <button class="icon-btn" aria-haspopup="true" aria-expanded="false" data-menu-toggle>
+            <span class="avatar">{{ user.name[0]|upper }}</span>
+            <span class="menu-name">{{ user.name.split()[0] }}</span>
+          </button>
+          <div class="menu-panel" data-menu-panel>
+            <div class="menu-head">
+              <div class="menu-user">{{ user.name }}</div>
+              <div class="muted small">{{ user.email or user.username }}</div>
+              {% if user.roles %}<div class="role-tags">{% for r in user.roles %}<span class="role-tag">{{ r }}</span>{% endfor %}</div>{% endif %}
+            </div>
+            <a class="menu-item" href="/account">Account &amp; addresses</a>
+            <a class="menu-item" href="/orders">My orders</a>
+            <form action="/logout" method="post"><button class="menu-item menu-item--danger" type="submit">Sign out</button></form>
+          </div>
+        </div>
+        {% else %}
+        <a class="btn btn--ghost btn--sm" href="/login">Sign in</a>
+        {% endif %}
+
+        <a class="cart-btn" href="/cart" aria-label="Bag">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 4h-.7L5.6 2H2v2h2.3l2.5 9.5c.1.5.6.9 1.1.9h8.9c.5 0 .9-.3 1.1-.8l2.5-6.9c.2-.6-.2-1.2-.9-1.2H8.1L7.6 4H7Zm1 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+          {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  {% if flashes %}
+  <div class="flash-stack container" id="flash-stack">
+    {% for f in flashes %}
+    <div class="flash flash--{{ f.level }}" role="alert">
+      <span>{{ f.message }}</span>
+      <button class="flash-close" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand"><span class="brand-mark">◍</span><span class="brand-name">{{ settings.app_name }}</span></div>
+        <p class="muted small">A reference storefront for the OneMobile order-management platform.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/catalog">Shop all</a>
+        <a href="/orders">Orders</a>
+        <a href="/account">Account</a>
+      </div>
+      <div class="muted small">
+        Mode: <code>{{ settings.mode }}</code> · Python full-stack (FastAPI)
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

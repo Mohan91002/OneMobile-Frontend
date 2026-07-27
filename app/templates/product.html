@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import device_svg, stars, badge, product_card %}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span>/</span>
+    <a href="/catalog?brand={{ product.brand }}">{{ product.brand }}</a> <span>/</span>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <section class="pdp">
+    <div class="pdp-media">
+      {{ badge(product) }}
+      {{ device_svg(product, "device device--pdp") }}
+    </div>
+
+    <div class="pdp-info">
+      <div class="card-brand">{{ product.brand }}</div>
+      <h1>{{ product.name }}</h1>
+      <p class="pdp-tagline">{{ product.tagline }}</p>
+      {{ stars(product.rating, product.reviews) }}
+
+      <div class="pdp-price">{{ product.price|money }}</div>
+      <p class="muted small">or from {{ (product.price / 24)|money }}/mo for 24 mo. SKU: <code>{{ product.sku }}</code></p>
+
+      <div class="pdp-attrs">
+        <div class="attr"><span class="attr-k">Colour</span><span class="swatch" style="background: {{ product.color_hex }}"></span> {{ product.color }}</div>
+        <div class="attr"><span class="attr-k">Storage</span> {{ product.storage_label }}</div>
+      </div>
+
+      <p class="pdp-desc">{{ product.description }}</p>
+
+      <ul class="highlights">
+        {% for h in product.highlights %}<li>{{ h }}</li>{% endfor %}
+      </ul>
+
+      <form action="/cart/add" method="post" class="pdp-actions">
+        <input type="hidden" name="sku" value="{{ product.sku }}">
+        <div class="qty-select">
+          <label for="qty" class="muted small">Qty</label>
+          <select class="select" id="qty" name="qty">
+            {% for n in range(1, 6) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn btn--primary" type="submit" name="action" value="add">Add to bag</button>
+        <button class="btn btn--dark" type="submit" name="action" value="buy">Buy now</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Tech specs</h2>
+    <table class="spec-table">
+      <tbody>
+        {% for k, v in product.specs.items() %}
+        <tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>
+        {% endfor %}
+        <tr><th scope="row">Release</th><td>{{ product.release_year }}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  {% if related %}
+  <section class="section">
+    <div class="section-head"><h2>You might also like</h2></div>
+    <div class="product-grid">
+      {% for p in related %}{{ product_card(p) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

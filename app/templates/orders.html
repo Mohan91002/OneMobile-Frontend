@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <h1 class="page-title">My orders</h1>
+
+  {% if not orders %}
+  <div class="empty-state">
+    <div class="empty-ic">📦</div>
+    <h3>No orders yet</h3>
+    <p class="muted">When you place an order it'll show up here with live status.</p>
+    <a class="btn btn--primary" href="/catalog">Shop devices</a>
+  </div>
+  {% else %}
+  <div class="order-list">
+    {% for o in orders %}
+    {% set meta = order_status_meta(o.status) %}
+    <a class="order-row" href="/orders/{{ o.orderId }}">
+      <div class="order-row-main">
+        <div class="order-id">#{{ o.orderId[:8] }}</div>
+        <div class="muted small">{{ o.createdAt|dt }} · {{ o.lines|length }} item{{ '' if o.lines|length == 1 else 's' }}</div>
+        <div class="order-skus muted small">{{ o.lines|map(attribute='sku')|join(' · ') }}</div>
+      </div>
+      <div class="order-row-side">
+        <span class="pill pill--{{ meta.tone }}">{{ meta.label }}</span>
+        <div class="order-total">{{ o.totalAmount|money(o.currency) }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

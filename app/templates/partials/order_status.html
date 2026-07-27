@@ -1,0 +1,57 @@
+{# Live order-status card. Rendered inline in order_detail and refreshed by the
+   poller in app.js. The root [data-live] flag tells the poller when to stop. #}
+{% set step_title = {'CREATED':'Order placed','INVENTORY_RESERVED':'Inventory reserved','PAYMENT_PENDING':'Payment','CONFIRMED':'Confirmed'} %}
+{% set flow_index = {'CREATED':0,'INVENTORY_RESERVED':1,'PAYMENT_PENDING':2,'CONFIRMED':3} %}
+{% set ai = flow_index.get(order.status, 2) %}
+{% set confirmed = order.status == 'CONFIRMED' %}
+{% set failed = order.status in ['FAILED','CANCELLED'] %}
+{% set compensating = order.status == 'COMPENSATING' %}
+{% set meta = order_status_meta(order.status) %}
+
+<div class="status-card" data-live="{{ 'true' if is_live_order(order.status) else 'false' }}">
+  <div class="status-head">
+    <div>
+      <div class="muted small">Order status</div>
+      <div class="status-title status-title--{{ meta.tone }}">{{ meta.label }}</div>
+    </div>
+    <span class="pill pill--{{ meta.tone }}">{{ order.status }}</span>
+  </div>
+
+  {% if failed and order.failureReason %}
+  <div class="status-alert status-alert--bad">⚠ {{ order.failureReason }}</div>
+  {% elif confirmed %}
+  <div class="status-alert status-alert--ok">✓ Payment captured — your order is confirmed and will be dispatched shortly.</div>
+  {% elif is_live_order(order.status) %}
+  <div class="status-alert status-alert--info">
+    <span class="spinner" aria-hidden="true"></span> Processing… this updates automatically.
+  </div>
+  {% endif %}
+
+  <ol class="timeline">
+    {% for i in range(4) %}
+      {% set fstatus = ORDER_FLOW[i] %}
+      {% if failed and i == 2 %}{% set state = 'failed' %}
+      {% elif failed and i > 2 %}{% set state = 'todo' %}
+      {% elif compensating and i == 2 %}{% set state = 'warn' %}
+      {% elif confirmed %}{% set state = 'done' %}
+      {% elif i < ai %}{% set state = 'done' %}
+      {% elif i == ai %}{% set state = 'current' %}
+      {% else %}{% set state = 'todo' %}{% endif %}
+      <li class="tstep tstep--{{ state }}">
+        <span class="tstep-dot">
+          {% if state == 'done' %}✓{% elif state == 'failed' %}✕{% elif state == 'current' %}<span class="spinner spinner--sm"></span>{% else %}{{ i + 1 }}{% endif %}
+        </span>
+        <span class="tstep-label">{{ step_title[fstatus] }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if payment %}
+  {% set pmeta = payment_status_meta(payment.status) %}
+  <div class="payment-line">
+    <span class="muted small">Payment</span>
+    <span class="pill pill--{{ pmeta.tone }} pill--sm">{{ payment.status }}</span>
+    {% if payment.pspReference %}<code class="psp">{{ payment.pspReference }}</code>{% endif %}
+  </div>
+  {% endif %}
+</div>

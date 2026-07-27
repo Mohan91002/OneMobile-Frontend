@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <h1 class="page-title">Account</h1>
+
+  <div class="account-grid">
+    <section class="panel">
+      <h2>Profile</h2>
+      <dl class="kv">
+        <div><dt>Username</dt><dd>{{ profile.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ profile.email or '—' }}</dd></div>
+        <div><dt>Roles</dt><dd>
+          {% for r in profile.roles %}<span class="role-tag">{{ r }}</span>{% else %}—{% endfor %}
+        </dd></div>
+      </dl>
+      <form action="/account/profile" method="post" class="stack">
+        <div class="field">
+          <label for="full_name">Full name</label>
+          <input class="input" id="full_name" name="full_name" value="{{ profile.fullName or '' }}" required>
+        </div>
+        <button class="btn btn--primary" type="submit">Save profile</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Addresses</h2>
+      {% if profile.addresses %}
+      <div class="address-cards">
+        {% for a in profile.addresses %}
+        <div class="address-card">
+          <div class="address-label">{{ a.label }}</div>
+          <div>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}</div>
+          <div>{{ a.city }}{% if a.state %}, {{ a.state }}{% endif %} {{ a.postalCode }}</div>
+          <div class="muted">{{ a.country }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No addresses yet. Add one below.</p>
+      {% endif %}
+
+      <details class="add-address">
+        <summary>+ Add an address</summary>
+        <form action="/account/address" method="post" class="stack">
+          <div class="grid-2">
+            <div class="field"><label for="label">Label</label><input class="input" id="label" name="label" value="Home"></div>
+            <div class="field"><label for="country">Country</label><input class="input" id="country" name="country" required></div>
+          </div>
+          <div class="field"><label for="line1">Address line 1</label><input class="input" id="line1" name="line1" required></div>
+          <div class="field"><label for="line2">Address line 2</label><input class="input" id="line2" name="line2"></div>
+          <div class="grid-3">
+            <div class="field"><label for="city">City</label><input class="input" id="city" name="city" required></div>
+            <div class="field"><label for="state">State</label><input class="input" id="state" name="state"></div>
+            <div class="field"><label for="postal_code">Postal code</label><input class="input" id="postal_code" name="postal_code" required></div>
+          </div>
+          <button class="btn btn--primary" type="submit">Add address</button>
+        </form>
+      </details>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{# ------------------------------------------------------------------ #}
+{# Reusable UI macros: generated device artwork, product cards, stars, #}
+{# status pills. No external image assets — devices are drawn as SVG.  #}
+{# ------------------------------------------------------------------ #}
+
+{% macro device_svg(product, klass="device") %}
+{% if product.image %}
+<img class="{{ klass }}" src="{{ product.image }}" loading="lazy"
+     alt="{{ product.brand }} {{ product.name }} in {{ product.color }}">
+{% else %}
+{% set uid = product.sku %}
+{% set apple = product.brand == 'Apple' %}
+<svg class="{{ klass }}" viewBox="0 0 300 470" role="img"
+     aria-label="{{ product.brand }} {{ product.name }} in {{ product.color }}"
+     preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="wall-{{ uid }}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ product.accent }}"/>
+      <stop offset="1" stop-color="#0b0b16"/>
+    </linearGradient>
+    <linearGradient id="sheen-{{ uid }}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset=".22" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".16"/>
+    </linearGradient>
+    <radialGradient id="glow-{{ uid }}" cx="32%" cy="18%" r="75%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  {# floor shadow #}
+  <ellipse cx="150" cy="454" rx="82" ry="12" fill="rgba(0,0,0,.18)"/>
+
+  {# titanium/aluminium body in the product colour #}
+  <rect x="74" y="14" width="152" height="438" rx="34" fill="{{ product.color_hex }}"
+        stroke="rgba(0,0,0,.28)" stroke-width="2"/>
+  <rect x="74" y="14" width="152" height="438" rx="34" fill="url(#sheen-{{ uid }})"/>
+
+  {# side buttons #}
+  <rect x="70" y="122" width="4" height="30" rx="2" fill="rgba(0,0,0,.30)"/>
+  <rect x="70" y="160" width="4" height="30" rx="2" fill="rgba(0,0,0,.30)"/>
+  <rect x="226" y="150" width="4" height="52" rx="2" fill="rgba(0,0,0,.30)"/>
+
+  {# screen #}
+  <rect x="84" y="24" width="132" height="418" rx="27" fill="#07070c"/>
+  <rect x="88" y="28" width="124" height="410" rx="24" fill="url(#wall-{{ uid }})"/>
+  {# wallpaper depth #}
+  <circle cx="118" cy="150" r="66" fill="#ffffff" opacity=".10"/>
+  <circle cx="196" cy="336" r="92" fill="#000000" opacity=".14"/>
+  <rect x="88" y="28" width="124" height="410" rx="24" fill="url(#glow-{{ uid }})"/>
+
+  {# front camera: Apple = Dynamic Island, others = punch-hole #}
+  {% if apple %}
+  <rect x="126" y="40" width="48" height="15" rx="7.5" fill="#05050a"/>
+  <circle cx="164" cy="47.5" r="3" fill="#12121c"/>
+  <circle cx="163" cy="46.5" r="1" fill="#3a5170"/>
+  {% else %}
+  <circle cx="150" cy="46" r="6" fill="#05050a"/>
+  <circle cx="150" cy="46" r="2.6" fill="#16283c"/>
+  <circle cx="149" cy="45" r="1" fill="#3a5170"/>
+  {% endif %}
+</svg>
+{% endif %}
+{% endmacro %}
+
+
+{% macro stars(value, reviews=0) %}
+<span class="stars" aria-label="{{ value }} out of 5">
+  {% set full = value|round(0, 'floor')|int %}
+  {% for i in range(5) %}<span class="star {{ 'star--on' if i < full }}">★</span>{% endfor %}
+  <span class="stars-num">{{ '%.1f'|format(value) }}</span>
+  {% if reviews %}<span class="muted small">({{ '{:,}'.format(reviews) }})</span>{% endif %}
+</span>
+{% endmacro %}
+
+
+{% macro badge(product) %}
+{% if product.badge %}
+{% set cls = {'New':'badge--new','Best seller':'badge--best','Deal':'badge--deal'}.get(product.badge,'badge--new') %}
+<span class="badge {{ cls }}">{{ product.badge }}</span>
+{% endif %}
+{% endmacro %}
+
+
+{% macro product_card(product) %}
+<article class="card">
+  {{ badge(product) }}
+  <a class="card-media" href="/product/{{ product.sku }}" aria-label="{{ product.name }}">
+    {{ device_svg(product) }}
+  </a>
+  <div class="card-body">
+    <div class="card-brand">{{ product.brand }}</div>
+    <a class="card-name" href="/product/{{ product.sku }}">{{ product.name }}</a>
+    <div class="card-meta">{{ product.color }} · {{ product.storage_label }}</div>
+    {{ stars(product.rating, product.reviews) }}
+    <div class="card-foot">
+      <span class="card-price">{{ product.price|money }}</span>
+      <form action="/cart/add" method="post" class="inline-form">
+        <input type="hidden" name="sku" value="{{ product.sku }}">
+        <button class="btn btn--primary btn--sm" type="submit">Add</button>
+      </form>
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+
+{% macro status_pill(meta, text=None) %}
+<span class="pill pill--{{ meta.tone }}">{{ text or meta.label }}</span>
+{% endmacro %}

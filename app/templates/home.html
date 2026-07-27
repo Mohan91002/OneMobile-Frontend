@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card, device_svg %}
+{% block title %}Phones for every brand{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">OneMobile · multi-brand store</span>
+      <h1>Every brand.<br>One checkout.</h1>
+      <p class="lede">Shop the latest from Apple, Samsung, Google, OnePlus and more —
+        with real-time order tracking powered by the OneMobile platform.</p>
+      <div class="hero-cta">
+        <a class="btn btn--primary" href="/catalog">Shop all phones</a>
+        <a class="btn btn--ghost" href="/catalog?sort=price-asc">Best deals</a>
+      </div>
+      <div class="hero-badges">
+        <span>✓ Free next-day delivery</span>
+        <span>✓ 30-day returns</span>
+        <span>✓ Trade-in credit</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      {% set star = featured[0] %}
+      {{ device_svg(star, "device device--hero") }}
+      <div class="hero-tag">
+        <div class="muted small">{{ star.brand }}</div>
+        <div class="hero-tag-name">{{ star.name }}</div>
+        <div class="hero-tag-price">{{ star.price|money }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="brand-strip">
+    {% for b in brand_list %}
+    <a class="brand-chip" href="/catalog?brand={{ b }}" style="--accent: {{ brands[b].accent }}">
+      <span class="brand-chip-mark">{{ brands[b].initial or b[0] }}</span>{{ b }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <h2>Featured devices</h2>
+    <a class="link-arrow" href="/catalog">View all →</a>
+  </div>
+  <div class="product-grid">
+    {% for p in featured %}{{ product_card(p) }}{% endfor %}
+  </div>
+</section>
+
+{% if newest %}
+<section class="section container">
+  <div class="section-head"><h2>Just landed</h2><a class="link-arrow" href="/catalog?sort=featured">New arrivals →</a></div>
+  <div class="product-grid">
+    {% for p in newest %}{{ product_card(p) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section container">
+  <div class="value-grid">
+    <div class="value"><div class="value-ic">⚡</div><h3>Real-time tracking</h3><p class="muted">Watch your order move through payment and fulfilment live.</p></div>
+    <div class="value"><div class="value-ic">🔒</div><h3>Secure by design</h3><p class="muted">OAuth2 / OIDC sign-in; your session never exposes tokens to the browser.</p></div>
+    <div class="value"><div class="value-ic">📦</div><h3>Every major brand</h3><p class="muted">Apple, Samsung, Google, OnePlus, Xiaomi, Nothing &amp; Motorola.</p></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import device_svg %}
+{% block title %}Your bag{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <h1 class="page-title">Your bag</h1>
+
+  {% if cart.empty %}
+  <div class="empty-state">
+    <div class="empty-ic">🛍️</div>
+    <h3>Your bag is empty</h3>
+    <p class="muted">Browse our latest devices and add something you love.</p>
+    <a class="btn btn--primary" href="/catalog">Start shopping</a>
+  </div>
+  {% else %}
+  <div class="cart-grid">
+    <div class="cart-lines">
+      {% for item in cart['items'] %}
+      {% set p = item.product %}
+      <div class="cart-line">
+        <a class="cart-thumb" href="/product/{{ p.sku }}">{{ device_svg(p, "device device--thumb") }}</a>
+        <div class="cart-line-main">
+          <a class="cart-line-name" href="/product/{{ p.sku }}">{{ p.name }}</a>
+          <div class="muted small">{{ p.brand }} · {{ p.color }} · {{ p.storage_label }}</div>
+          <div class="cart-line-controls">
+            <form action="/cart/update" method="post" class="qty-stepper">
+              <input type="hidden" name="sku" value="{{ p.sku }}">
+              <button class="qty-btn" name="qty" value="{{ item.qty - 1 }}" aria-label="Decrease">−</button>
+              <span class="qty-val">{{ item.qty }}</span>
+              <button class="qty-btn" name="qty" value="{{ item.qty + 1 }}" aria-label="Increase">+</button>
+            </form>
+            <form action="/cart/remove" method="post">
+              <input type="hidden" name="sku" value="{{ p.sku }}">
+              <button class="link-danger" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
+        <div class="cart-line-price">{{ item.line_total|money(cart.currency) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <h2>Summary</h2>
+      <div class="summary-row"><span>Subtotal ({{ cart.count }} item{{ '' if cart.count == 1 else 's' }})</span><span>{{ cart.subtotal|money(cart.currency) }}</span></div>
+      <div class="summary-row"><span>Delivery</span><span class="ok-text">Free</span></div>
+      <div class="summary-row summary-total"><span>Total</span><span>{{ cart.subtotal|money(cart.currency) }}</span></div>
+      <a class="btn btn--primary btn--block" href="/checkout">Checkout</a>
+      <a class="btn btn--ghost btn--block" href="/catalog">Continue shopping</a>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
