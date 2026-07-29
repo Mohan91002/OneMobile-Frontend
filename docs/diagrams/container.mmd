@@ -1,0 +1,41 @@
+graph TB
+    subgraph browser[Browser]
+      UI[Server-rendered HTML + progressive JS<br/>theme toggle · status poller]
+    end
+
+    subgraph bff[Storefront BFF — FastAPI :8090]
+      R[Routers<br/>storefront · auth · cart · checkout · orders · account]
+      W[web.py<br/>Jinja render + flash]
+      SV[services.py<br/>live/demo routing]
+      CAT[catalog.py<br/>owned product catalog]
+      CART[cart.py<br/>session cart]
+      PR[presentation.py<br/>status meta + money]
+      AU[auth.py<br/>OIDC grants + JWT claims]
+      BK[backend.py<br/>async httpx client]
+      DM[demo.py<br/>in-memory Saga]
+      TS[(tokenstore.py<br/>server-side tokens)]
+    end
+
+    subgraph backend[OneMobile backend — live mode only]
+      GW[API Gateway]
+      KC[Keycloak OIDC]
+      US[user-service]
+      OS[order-service + Saga]
+      PS[payment-service]
+    end
+
+    UI -->|HTTP + opaque session cookie| R
+    R --> W
+    R --> SV
+    R --> CART
+    W --> CAT
+    W --> PR
+    SV --> DM
+    SV --> BK
+    SV --> AU
+    AU -. store/refresh tokens .-> TS
+    BK -->|Bearer JWT| GW
+    AU -->|password / refresh grant| KC
+    GW --> US
+    GW --> OS
+    GW --> PS

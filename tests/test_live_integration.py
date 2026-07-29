@@ -87,7 +87,7 @@ def _decode_session_cookie(client) -> str:
 
 
 def test_live_login_keeps_jwt_server_side(live_client):
-    r = live_client.post("/login", data={"username": "alice", "password": "alice"},
+    r = live_client.post("/login", data={"username": "hanuman", "password": "hanuman"},
                          follow_redirects=False)
     assert r.status_code == 303
 
@@ -99,11 +99,11 @@ def test_live_login_keeps_jwt_server_side(live_client):
     assert "realm_access" not in cookie  # a JWT claim — must not leak into the cookie
 
     # A real profile round-trips through the gateway.
-    assert "alice" in live_client.get("/account").text
+    assert "hanuman" in live_client.get("/account").text
 
 
 def test_live_bad_login(live_client):
-    r = live_client.post("/login", data={"username": "alice", "password": "wrong"})
+    r = live_client.post("/login", data={"username": "hanuman", "password": "wrong"})
     assert r.status_code == 401
 
 

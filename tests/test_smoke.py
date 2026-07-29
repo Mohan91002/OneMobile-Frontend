@@ -24,7 +24,7 @@ def client():
 @pytest.fixture
 def auth_client():
     c = TestClient(app)
-    r = c.post("/login", data={"username": "alice", "password": "alice"}, follow_redirects=False)
+    r = c.post("/login", data={"username": "hanuman", "password": "hanuman"}, follow_redirects=False)
     assert r.status_code == 303
     return c
 
@@ -51,7 +51,7 @@ def test_protected_route_redirects_to_login(client):
 
 
 def test_bad_login(client):
-    r = client.post("/login", data={"username": "alice", "password": "nope"})
+    r = client.post("/login", data={"username": "hanuman", "password": "nope"})
     assert r.status_code == 401
     assert "Invalid" in r.text
 
@@ -98,7 +98,7 @@ def test_order_detail_and_list(auth_client):
 # --- Account ----------------------------------------------------------------
 def test_profile_and_address(auth_client):
     assert auth_client.get("/account").status_code == 200
-    assert auth_client.post("/account/profile", data={"full_name": "Alice A."},
+    assert auth_client.post("/account/profile", data={"full_name": "Hanuman A."},
                             follow_redirects=False).status_code == 303
     auth_client.post("/account/address", data={
         "line1": "1 Market St", "city": "SF", "postal_code": "94105", "country": "USA",

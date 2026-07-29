@@ -1,7 +1,7 @@
 """In-memory demo backend.
 
 Lets the storefront run end-to-end with **no** Java backend: it authenticates the
-seeded `alice`/`bob` users and simulates the OneMobile order Saga over ~8 seconds
+seeded `hanuman`/`bob` users and simulates the OneMobile order Saga over ~8 seconds
 so the order-status UI shows a realistic CREATED → … → CONFIRMED progression
 (or a decline path). Data is process-local and resets on restart.
 """
@@ -13,12 +13,12 @@ from threading import RLock
 
 # Stable subject UUIDs so a user's orders survive within a process run.
 _DEMO_USERS: dict[str, dict] = {
-    "alice": {
+    "hanuman": {
         "sub": "11111111-1111-1111-1111-111111111111",
-        "username": "alice",
-        "password": "alice",
-        "name": "Alice Customer",
-        "email": "alice@onemobile.dev",
+        "username": "hanuman",
+        "password": "hanuman",
+        "name": "Hanuman",
+        "email": "hanuman@onemobile.dev",
         "roles": ["CUSTOMER"],
     },
     "bob": {

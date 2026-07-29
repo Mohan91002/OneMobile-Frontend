@@ -9,7 +9,7 @@ from app.config import get_settings
 def main() -> None:
     settings = get_settings()
     banner = {
-        "demo": "DEMO mode — in-memory data, sign in as alice/alice or bob/bob.",
+        "demo": "DEMO mode — in-memory data, sign in as hanuman/hanuman or bob/bob.",
         "live": f"LIVE mode — gateway {settings.gateway_url}",
         "auto": f"AUTO mode — gateway {settings.gateway_url} (falls back to demo if unreachable)",
     }[settings.mode]

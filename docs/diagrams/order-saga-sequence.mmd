@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant SF as Storefront BFF
+    participant GW as API Gateway (live)
+    participant OS as Order / Payment (Saga)
+
+    B->>SF: POST /checkout (payment method token)
+    SF->>SF: build PlaceOrderRequest from the session cart
+    alt demo mode
+        SF->>SF: demo.place_order() — in-memory Saga
+    else live mode
+        SF->>GW: POST /api/v1/orders (Bearer JWT)
+        GW->>OS: start Saga
+    end
+    SF-->>B: 303 -> /orders/{id}
+
+    loop every ~1.5s while status is live
+        B->>SF: GET /orders/{id}/status
+        alt demo mode
+            SF->>SF: project Saga state from elapsed time
+        else live mode
+            SF->>GW: GET order + payment
+        end
+        SF-->>B: status partial (CREATED->INVENTORY_RESERVED->PAYMENT_PENDING->CONFIRMED, or COMPENSATING->FAILED)
+    end

@@ -1,0 +1,9 @@
+graph LR
+    H[Home] --> C[Catalog<br/>filter · search · sort]
+    C --> P[Product detail]
+    P -->|Add to bag| BAG[Cart<br/>qty steppers]
+    H --> BAG
+    BAG --> CO[Checkout<br/>pick payment method]
+    CO -->|place order| OD[Order detail<br/>live tracking]
+    OD -->|poll status| OD
+    OD -->|CONFIRMED / FAILED| DONE([Settled])
