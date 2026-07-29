@@ -2,14 +2,14 @@
 # ---- Multi-stage build for the OneMobile storefront (FastAPI BFF) ----
 
 # 1) Build deps into a wheel cache / user site
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 WORKDIR /build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY requirements.txt .
 RUN pip install --prefix=/install -r requirements.txt
 
 # 2) Slim runtime image
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 LABEL org.opencontainers.image.title="OneMobile Storefront" \
       org.opencontainers.image.description="Python full-stack (FastAPI) BFF storefront for the OneMobile platform"
 
