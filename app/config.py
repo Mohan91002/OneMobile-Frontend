@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     oidc_client_secret: str = ""
     http_timeout: float = 8.0
 
+    # --- Emissions tracking (CodeCarbon; opt-in, off by default) ---
+    track_emissions: bool = False
+    emissions_project_name: str = "onemobile-storefront"
+    emissions_output_dir: str = "."
+    emissions_output_file: str = "emissions.csv"
+
     # --- Derived helpers ---
     @property
     def token_url(self) -> str:

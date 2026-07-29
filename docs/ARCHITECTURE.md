@@ -18,6 +18,7 @@ services, Kafka, Keycloak — lives in its own repository and is out of scope he
 9. [Configuration](#9-configuration)
 10. [Testing](#10-testing)
 11. [Deployment](#11-deployment)
+12. [Sustainability / emissions tracking](#12-sustainability--emissions-tracking)
 
 ---
 
@@ -223,6 +224,7 @@ All settings come from env / `.env` (see [`.env.example`](../.env.example)):
 | `ONEMOBILE_GATEWAY_URL` | `http://localhost:8080` | API gateway (live/auto) |
 | `ONEMOBILE_OIDC_ISSUER` | `http://localhost:8180/realms/onemobile` | Keycloak realm |
 | `ONEMOBILE_OIDC_CLIENT_ID` | `onemobile-web` | Public OIDC client |
+| `ONEMOBILE_TRACK_EMISSIONS` | `0` | Opt-in CodeCarbon energy/CO₂ tracking (§12) |
 
 ---
 
@@ -240,6 +242,39 @@ Run everything with `python -m pytest`.
 
 ## 11. Deployment
 
-A multi-stage [`Dockerfile`](../Dockerfile) builds a slim non-root image running
-`uvicorn app.main:app` on `:8090`, with a `/healthz` HEALTHCHECK.
-[`docker-compose.yml`](../docker-compose.yml) runs it standalone in demo mode.
+A multi-stage [`Dockerfile`](../Dockerfile) builds a slim non-root image (on the
+`python:3.14-slim` base) running `uvicorn app.main:app` on `:8090`, with a `/healthz`
+HEALTHCHECK. [`docker-compose.yml`](../docker-compose.yml) runs it standalone in demo mode.
+
+---
+
+## 12. Sustainability / emissions tracking
+
+The storefront can measure its **own energy consumption and carbon footprint** using
+[CodeCarbon](https://codecarbon.io). This is a **cross-cutting, opt-in concern** — it observes
+the process rather than participating in any request flow, so it lives entirely in the app
+factory and touches none of the routers or services.
+
+- **Lifecycle** — [`app/main.py`](../app/main.py) owns a FastAPI **lifespan**. On startup it
+  calls `_start_emissions_tracker(settings)`; on shutdown `_stop_emissions_tracker(...)`. The
+  tracker samples power periodically for the life of the process and, on stop, appends one row
+  (duration, energy, `emissions` in kg CO₂eq, host/region metadata) to the output CSV.
+- **Configuration** — [`app/config.py`](../app/config.py) adds `track_emissions`,
+  `emissions_project_name`, `emissions_output_dir`, `emissions_output_file` (env-prefixed
+  `ONEMOBILE_`, see §9). Tracking is **off by default**; enable with
+  `ONEMOBILE_TRACK_EMISSIONS=1`.
+- **Optional dependency** — `codecarbon` is imported lazily inside the tracker helper. If it's
+  not installed the app logs a warning and continues, so the dependency is effectively optional
+  even though it's listed in [`requirements.txt`](../requirements.txt).
+- **Output** — the report is written to `emissions.csv` (git-ignored). The checked-in sample was
+  captured on Python 3.14 / Windows 11.
+
+```mermaid
+graph LR
+    S[App startup<br/>lifespan] -->|track_emissions?| T{enabled +<br/>codecarbon installed}
+    T -->|yes| ST[EmissionsTracker.start]
+    T -->|no| SK[skip · log warning if missing]
+    ST --> RUN[serve requests · periodic power sampling]
+    RUN --> SH[App shutdown]
+    SH --> STOP[EmissionsTracker.stop<br/>→ append emissions.csv · log kg CO₂eq]
+```

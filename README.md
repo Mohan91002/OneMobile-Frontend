@@ -1,9 +1,10 @@
 # OneMobile Storefront — Python full-stack frontend
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB.svg?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-BFF-009688.svg?logo=fastapi&logoColor=white)
 ![Jinja2](https://img.shields.io/badge/Jinja2-server--rendered-B41717.svg?logo=jinja&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC.svg?logo=pytest&logoColor=white)
+![CodeCarbon](https://img.shields.io/badge/CodeCarbon-emissions--aware-4CAF50.svg?logo=leaflet&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 A production-shaped **customer storefront** for the OneMobile order-management microservices
@@ -28,7 +29,7 @@ id reaches the browser.
 - [Features](#features) · [Quick start](#quick-start-demo-mode--zero-backend)
 - [Live mode](#live-mode-against-the-real-onemobile-backend) · [Configuration](#configuration)
 - [Project layout & module guide](#project-layout--module-guide)
-- [Testing](#testing) · [Endpoints consumed](#endpoints-consumed-on-the-gateway)
+- [Testing](#testing) · [Sustainability](#sustainability--emissions-tracking) · [Endpoints consumed](#endpoints-consumed-on-the-gateway)
 
 ## What this is
 
@@ -135,6 +136,7 @@ All via env / `.env` (see [`.env.example`](.env.example)). Key ones:
 | `ONEMOBILE_OIDC_CLIENT_ID` | `onemobile-web` | Public OIDC client |
 | `ONEMOBILE_SESSION_SECRET` | *(dev default)* | **Change in production** — signs the session cookie |
 | `ONEMOBILE_PORT` | `8090` | Listen port |
+| `ONEMOBILE_TRACK_EMISSIONS` | `0` | `1`/`true` measures energy + CO₂ with CodeCarbon (see [Sustainability](#sustainability--emissions-tracking)) |
 
 ## Project layout & module guide
 
@@ -177,6 +179,35 @@ python -m pytest
 | [`tests/test_presentation.py`](tests/test_presentation.py) | status metadata, progress, `is_live_order`, money formatting |
 | [`tests/test_smoke.py`](tests/test_smoke.py) | end-to-end demo flow: browse → login → cart → checkout → tracking → account |
 | [`tests/test_live_integration.py`](tests/test_live_integration.py) | real OAuth2 + HTTP vs. the mock backend; asserts the JWT stays server-side |
+
+## Sustainability — emissions tracking
+
+The storefront can measure its own **energy use and carbon footprint** with
+[CodeCarbon](https://codecarbon.io). It's **opt-in** and off by default, so a normal run has
+zero overhead. Enable it with one environment variable:
+
+```bash
+pip install -r requirements.txt         # includes codecarbon
+ONEMOBILE_TRACK_EMISSIONS=1 python run.py
+```
+
+A CodeCarbon `EmissionsTracker` starts with the app (FastAPI lifespan) and stops on shutdown,
+appending one run to **`emissions.csv`** in the working directory and logging the total
+`kg CO₂eq`. The tracker is wired in [`app/main.py`](app/main.py) and configured in
+[`app/config.py`](app/config.py):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ONEMOBILE_TRACK_EMISSIONS` | `0` | Enable/disable tracking |
+| `ONEMOBILE_EMISSIONS_PROJECT_NAME` | `onemobile-storefront` | `project_name` recorded in the CSV |
+| `ONEMOBILE_EMISSIONS_OUTPUT_DIR` | `.` | Directory for `emissions.csv` |
+| `ONEMOBILE_EMISSIONS_OUTPUT_FILE` | `emissions.csv` | Output filename |
+
+`emissions.csv` is a generated artifact and is **git-ignored**. If `codecarbon` isn't installed,
+setting `ONEMOBILE_TRACK_EMISSIONS=1` logs a warning and the app runs normally. The checked-in
+sample report was captured on Python 3.14 / Windows 11. See
+[`docs/ARCHITECTURE.md` §12](docs/ARCHITECTURE.md#12-sustainability--emissions-tracking) for
+where it sits in the architecture.
 
 ## Endpoints consumed on the gateway
 

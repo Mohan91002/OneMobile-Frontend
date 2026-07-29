@@ -14,6 +14,11 @@ env/
 # Local config / secrets
 .env
 
+# CodeCarbon emissions tracking (generated at runtime)
+emissions.csv
+.codecarbon/
+.codecarbon.lock
+
 # OS / editor
 .DS_Store
 Thumbs.db

@@ -9,5 +9,8 @@ itsdangerous>=2.2,<3.0          # signed session cookies (Starlette SessionMiddl
 python-multipart>=0.0.9         # HTML form parsing
 pydantic-settings>=2.4,<3.0     # typed configuration from env / .env
 
+# --- optional: carbon / energy tracking (enable with ONEMOBILE_TRACK_EMISSIONS=1) ---
+codecarbon>=3.2,<4.0            # EmissionsTracker → appends a run to emissions.csv
+
 # --- dev / test ---
 pytest>=8.0,<9.0
