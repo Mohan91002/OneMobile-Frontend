@@ -204,8 +204,8 @@ appending one run to **`emissions.csv`** in the working directory and logging th
 | `ONEMOBILE_EMISSIONS_OUTPUT_FILE` | `emissions.csv` | Output filename |
 
 `emissions.csv` is a generated artifact and is **git-ignored**. If `codecarbon` isn't installed,
-setting `ONEMOBILE_TRACK_EMISSIONS=1` logs a warning and the app runs normally. The checked-in
-sample report was captured on Python 3.14 / Windows 11. See
+setting `ONEMOBILE_TRACK_EMISSIONS=1` logs a warning and the app runs normally. The reference
+report was generated locally on Python 3.14 / Windows 11. See
 [`docs/ARCHITECTURE.md` §12](docs/ARCHITECTURE.md#12-sustainability--emissions-tracking) for
 where it sits in the architecture.
 
