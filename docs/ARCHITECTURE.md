@@ -266,8 +266,8 @@ factory and touches none of the routers or services.
 - **Optional dependency** — `codecarbon` is imported lazily inside the tracker helper. If it's
   not installed the app logs a warning and continues, so the dependency is effectively optional
   even though it's listed in [`requirements.txt`](../requirements.txt).
-- **Output** — the report is written to `emissions.csv` (git-ignored). The checked-in sample was
-  captured on Python 3.14 / Windows 11.
+- **Output** — the report is written to `emissions.csv` (git-ignored). The reference report was
+  generated locally on Python 3.14 / Windows 11.
 
 ```mermaid
 graph LR
